@@ -6,21 +6,13 @@ import Dashboard from './pages/Dashboard';
 import PastQuestions from './pages/PastQuestions';
 import LecturerDashboard from './pages/LecturerDashboard';
 import CourseGuide from './pages/CourseGuide';
+import Assignments from './pages/Assignments';
 import { useAuthStore } from './store/authStore';
 
 const rootRoute = createRootRoute();
 
-const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/login',
-  component: Login,
-});
-
-const registerRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/register',
-  component: Register,
-});
+const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: '/login', component: Login });
+const registerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/register', component: Register });
 
 const protectedRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -28,30 +20,15 @@ const protectedRoute = createRoute({
   component: AppLayout,
   beforeLoad: () => {
     const { user } = useAuthStore.getState();
-    if (!user) {
-      throw new Error('Unauthorized');
-    }
+    if (!user) throw new Error('Unauthorized');
   },
   errorComponent: () => <Navigate to="/login" />,
 });
 
-const dashboardRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: '/',
-  component: Dashboard,
-});
-
-const pastQuestionsRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: '/past-questions',
-  component: PastQuestions,
-});
-
-const courseGuideRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: '/courses',
-  component: CourseGuide,
-});
+const dashboardRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/', component: Dashboard });
+const pastQuestionsRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/past-questions', component: PastQuestions });
+const courseGuideRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/courses', component: CourseGuide });
+const assignmentsRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/assignments', component: Assignments });
 
 const lecturerRoute = createRoute({
   getParentRoute: () => protectedRoute,
@@ -59,9 +36,7 @@ const lecturerRoute = createRoute({
   component: LecturerDashboard,
   beforeLoad: () => {
     const { user } = useAuthStore.getState();
-    if (user?.role !== 'lecturer' && user?.role !== 'admin') {
-      throw new Error('Forbidden');
-    }
+    if (user?.role !== 'lecturer' && user?.role !== 'admin') throw new Error('Forbidden');
   },
   errorComponent: () => <Navigate to="/" />,
 });
@@ -73,6 +48,7 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     pastQuestionsRoute,
     courseGuideRoute,
+    assignmentsRoute,
     lecturerRoute,
   ]),
 ]);
@@ -80,9 +56,7 @@ const routeTree = rootRoute.addChildren([
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
+  interface Register { router: typeof router; }
 }
 
 export default function App() {
